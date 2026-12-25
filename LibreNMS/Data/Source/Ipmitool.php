@@ -28,6 +28,7 @@ namespace LibreNMS\Data\Source;
 
 use App\Facades\LibrenmsConfig;
 use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use LibreNMS\Exceptions\IpmiConnectionFailed;
@@ -173,12 +174,18 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
+     *
+     * @throws IpmiConnectionFailed when the command timed out
      */
     private function runCommand(array $commands, ?string $ipmi_type = null): ProcessResult
     {
         $cmd = $this->createCommand($commands, $ipmi_type);
         Log::debug('IPMI[%m' . implode(' ', $cmd) . '%n]', ['color' => true]);
 
-        return Process::command($cmd)->env(['LC_ALL' => 'C'])->run();
+        try {
+            return Process::command($cmd)->env(['LC_ALL' => 'C'])->run();
+        } catch (ProcessTimedOutException) {
+            throw new IpmiConnectionFailed('IPMI command timed out');
+        }
     }
 }
