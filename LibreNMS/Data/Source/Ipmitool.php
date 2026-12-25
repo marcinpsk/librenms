@@ -185,7 +185,6 @@ class Ipmitool
         try {
             return Process::command($cmd)->env(['LC_ALL' => 'C'])->run();
         } catch (ProcessTimedOutException) {
-            // the original message contains the command with the credentials
             throw new IpmiConnectionFailed('IPMI command timed out');
         }
     }

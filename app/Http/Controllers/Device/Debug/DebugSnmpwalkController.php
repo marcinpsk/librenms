@@ -61,7 +61,6 @@ class DebugSnmpwalkController extends Controller
                     flush();
                 });
             } catch (ProcessTimedOutException) {
-                // the original message contains the command with the credentials
                 echo PHP_EOL . 'snmpwalk timed out' . PHP_EOL;
 
                 return;

@@ -105,7 +105,6 @@ readonly class NetSnmp implements SnmpBackendInterface, SnmpTranslatorInterface
         try {
             $proc->run();
         } catch (ProcessTimedOutException) {
-            // the original message contains the command with the credentials
             throw new SnmpConnectionException("SNMP command exceeded the exec timeout of $timeout seconds");
         }
 
