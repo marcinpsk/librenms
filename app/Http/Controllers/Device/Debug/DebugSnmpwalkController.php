@@ -30,6 +30,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\StreamsOutputToBrowser;
 use App\Models\Device;
 use Illuminate\Http\Request;
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\Rule;
 use LibreNMS\Data\Source\Snmp\NetSnmpOptions;
@@ -54,10 +55,17 @@ class DebugSnmpwalkController extends Controller
         return $this->stream(function () use ($device): void {
             $cmd = $this->buildCommandLine($device);
 
-            $result = Process::run($cmd, function (string $type, string $output): void {
-                echo $output;
-                flush();
-            });
+            try {
+                $result = Process::run($cmd, function (string $type, string $output): void {
+                    echo $output;
+                    flush();
+                });
+            } catch (ProcessTimedOutException) {
+                // the original message contains the command with the credentials
+                echo PHP_EOL . 'snmpwalk timed out' . PHP_EOL;
+
+                return;
+            }
 
             if ($result->failed()) {
                 echo PHP_EOL . 'exit_status:' . $result->exitCode() . PHP_EOL;
